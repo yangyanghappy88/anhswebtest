@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANHS Chat</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#1e1f22;
+    color:#fff;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* screen */
+
+.screen{
+    display:none;
+    width:100%;
+    height:100%;
+}
+
+.screen.active{
+    display:flex;
+}
+
+/* login and user */
+
+#loginScreen,
+#usernameScreen{
+    justify-content:center;
+    align-items:center;
+}
+
+.card{
+    width:360px;
+    background:#2b2d31;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 0 20px rgba(0,0,0,.4);
+    text-align:center;
+}
+
+.card h1,
+.card h2{
+    margin-bottom:10px;
+}
+
+.card p{
+    color:#b5bac1;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    background:#1e1f22;
+    color:white;
+    font-size:15px;
+    outline:none;
+}
+
+input:focus{
+    outline:2px solid #600505;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    background:#720505;
+    color:rgb(225, 173, 42);
+    font-size:15px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    background:#550404;
+}
+
+#error,
+#usernameError{
+    margin-top:12px;
+    color:#ff6b6b;
+    font-size:14px;
+}
+
+/* chat */
+
+#chatScreen{
+
+    width:100%;
+
+    height:100vh;
+
+    background:#313338;
+
+}
+
+/* top bar */
+
+#topBar{
+    height:60px;
+    background:#2b2d31;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    border-bottom:1px solid #1a1b1e;
+}
+
+#topBar h2{
+    font-size:20px;
+}
+
+#logoutBtn{
+    width:auto;
+    padding:8px 18px;
+}
+
+/* msg */
+
+#messages{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+}
+
+/* Bottom input */
+
+#sendBar{
+    background:#2b2d31;
+    padding:15px;
+    display:flex;
+    gap:10px;
+}
+
+#messageInput{
+    flex:1;
+    margin:0;
+}
+
+#sendBtn{
+    width:120px;
+}
+
+/* scrollbar */
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#555;
+    border-radius:10px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+    background:#777;
+}
+
+/* layout */
+
+#layout{
+
+display:flex;
+
+height:100%;
+
+}
+
+#sidebar{
+
+width:220px;
+
+background:#202225;
+
+padding:20px;
+
+border-right:1px solid #111;
+
+display:flex;
+
+flex-direction:column;
+
+}
+
+#sidebar h2{
+
+margin-bottom:20px;
+
+}
+
+.channel{
+
+background:#2b2d31;
+
+margin-bottom:8px;
+
+}
+
+.channel.active{
+
+background:#5d0707;
+
+}
+
+#chatArea{
+
+flex:1;
+
+display:flex;
+
+flex-direction:column;
+
+}
+
+#memberList{
+
+width:220px;
+
+background:#202225;
+
+border-left:1px solid #111;
+
+padding:20px;
+
+overflow-y:auto;
+
+}
+
+.member{
+
+padding:10px;
+
+margin-bottom:6px;
+
+border-radius:8px;
+
+background:#2b2d31;
+
+}
+
+/* msg cards */
+
+.message{
+
+display:flex;
+
+align-items:flex-start;
+
+gap:12px;
+
+padding:12px;
+
+margin-bottom:10px;
+
+border-radius:10px;
+
+background:#2b2d31;
+
+}
+
+.avatar{
+
+width:44px;
+
+height:44px;
+
+border-radius:50%;
+
+object-fit:cover;
+
+background:#555;
+
+flex-shrink:0;
+
+}
+
+.messageContent{
+
+flex:1;
+
+}
+
+.messageHeader{
+
+display:flex;
+
+align-items:center;
+
+gap:10px;
+
+margin-bottom:4px;
+
+}
+
+.username{
+
+font-weight:bold;
+
+color:white;
+
+}
+
+.timestamp{
+
+font-size:12px;
+
+color:#999;
+
+}
+
+.messageText{
+
+white-space:pre-wrap;
+
+word-wrap:break-word;
+
+color:#ddd;
+
+}
+
+.message.self{
+
+background:#36393f;
+
+border-left:3px solid #660b0b;
+
+}
+
+.messageHeader{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+}
+
+.messageActions{
+
+opacity:0;
+
+transition:.2s;
+
+display:flex;
+
+gap:6px;
+
+}
+
+.message:hover .messageActions{
+
+opacity:1;
+
+}
+
+.action{
+
+width:30px;
+
+height:30px;
+
+padding:0;
+
+font-size:15px;
+
+background:#444;
+
+border:none;
+
+border-radius:6px;
+
+cursor:pointer;
+
+}
+
+.edited{
+
+font-size:11px;
+
+color:#888;
+
+margin-left:6px;
+
+}
+
+#profilePopup{
+
+position:fixed;
+
+inset:0;
+
+background:#0008;
+
+display:none;
+
+justify-content:center;
+
+align-items:center;
+
+}
+
+.profileCard{
+
+background:#2b2d31;
+
+padding:30px;
+
+border-radius:15px;
+
+width:300px;
+
+text-align:center;
+
+}
+
+.profileCard img{
+
+width:90px;
+
+height:90px;
+
+border-radius:50%;
+
+margin-bottom:15px;
+
+}
+
+</style>
+
+</head>
+<body>
+
+<!-- login -->
+<div id="loginScreen" class="screen active">
+
+    <div class="card">
+        <h2>ANHS Chat</h2>
+
+        <p>Sign in to continue.</p>
+        
+        <input
+    id="email"
+    type="email"
+    placeholder="Email">
+
+<input
+    id="password"
+    type="password"
+    placeholder="Password">
+
+<button id="loginBtn">
+    Sign In / Register
+</button>
+
+<hr style="border:1px solid #444;margin:15px 0;">
+
+<button id="googleBtn">
+    Continue with Google
+</button>
+
+    </div>
+
+</div>
+
+<!-- username -->
+<div id="usernameScreen" class="screen">
+
+    <div class="card">
+
+        <h2>Choose Username</h2>
+
+        <input
+            id="usernameInput"
+            placeholder="Username"
+            maxlength="20"
+        >
+
+        <button id="continueBtn">
+            Continue
+        </button>
+
+        <p id="usernameError" style="color:#ff7070;"></p>
+
+    </div>
+
+</div>
+
+<!-- chat -->
+<div id="chatScreen" class="screen">
+
+<div id="layout">
+
+    <!-- sidebar -->
+    <div id="sidebar">
+
+        <h2>ANHS</h2>
+
+        <button class="channel active">
+            # general
+        </button>
+
+    </div>
+
+    <!-- main chat -->
+    <div id="chatArea">
+
+        <div id="topBar">
+
+            <h2># general</h2>
+
+            <button id="logoutBtn">
+                Logout
+            </button>
+
+        </div>
+
+        <div id="messages"></div>
+
+        <div id="sendBar">
+
+            <input
+                id="messageInput"
+                placeholder="Message #general"
+            >
+
+            <button id="sendBtn">
+                Send
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- mem list -->
+
+    <div id="memberList">
+
+        <h3>Students</h3>
+
+        <div id="members"></div>
+
+    </div>
+
+</div>
+
+</div>
+
+<div id="profilePopup">
+
+<div class="profileCard">
+
+<img id="profileAvatar">
+
+<h2 id="profileName"></h2>
+
+<p id="profileEmail"></p>
+
+<button id="closeProfile">
+
+Close
+
+</button>
+
+</div>
+
+</div>
+
+<script type="module">
+
+let currentUser = null;
+
+let unsubscribeMessages = null;
+let unsubscribeMembers = null;
+
+// Firebase imports go here
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+import {
+
+    getFirestore,
+
+    doc,
+    getDoc,
+    setDoc,
+
+    updateDoc,
+    deleteDoc,
+
+    addDoc,
+    collection,
+
+    serverTimestamp,
+
+    query,
+    orderBy,
+
+    onSnapshot
+
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const firebaseConfig = { apiKey: "AIzaSyAuyAVRlWtJwC8wDijUOLKqiAQhUZZbRmw", authDomain: "apocchat.firebaseapp.com", projectId: "apocchat", storageBucket: "apocchat.firebasestorage.app", messagingSenderId: "927086783227", appId: "1:927086783227:web:da413297c55becea321e5e", measurementId: "G-PGLP6JCMEJ" };
+
+
+
+function showScreen(id){
+
+    document
+        .querySelectorAll(".screen")
+        .forEach(s=>s.classList.remove("active"));
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+
+}
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const provider = new GoogleAuthProvider();
+
+const db = getFirestore(app);
+
+// Temporary demo buttons
+
+document.getElementById("googleBtn").onclick = async () => {
+
+    try {
+
+        await signInWithPopup(auth, provider);
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+    }
+
+};
+
+document.getElementById("continueBtn").onclick = async ()=>{
+
+    const username =
+        document.getElementById("usernameInput")
+        .value
+        .trim();
+
+    if(username=="") return;
+
+    // Check if username already exists
+
+    const usernameDoc =
+        await getDoc(doc(db,"usernames",username));
+
+    if(usernameDoc.exists()){
+
+        document.getElementById("usernameError")
+            .textContent="Username already taken.";
+
+        return;
+
+    }
+
+    // Save username
+
+    await setDoc(doc(db,"users",currentUser.uid),{
+
+username:username,
+
+email:currentUser.email,
+
+photoURL:currentUser.photoURL,
+
+status:"online"
+
+});
+
+    // Reserve username
+
+    await setDoc(doc(db,"usernames",username),{
+
+        uid:currentUser.uid
+
+    });
+
+    showScreen("chatScreen");
+
+    setTimeout(()=>{
+
+document.getElementById("messageInput").focus();
+
+},100);
+
+    loadMessages();
+
+    loadMembers();
+
+};
+
+document.getElementById("sendBtn").onclick =
+async ()=>{
+
+    const input =
+        document.getElementById("messageInput");
+
+    if(input.value.trim()=="")
+        return;
+
+    const user =
+        await getDoc(
+            doc(db,"users",currentUser.uid)
+        );
+
+    const profile =
+        user.data();
+
+    await addDoc(
+
+    collection(db,"messages"),
+
+    {
+
+        uid:currentUser.uid,
+
+        username:profile.username,
+
+        photoURL:profile.photoURL || "",
+
+        text:input.value,
+
+        time:serverTimestamp()
+
+    }
+
+);
+
+    input.value="";
+
+};
+
+onAuthStateChanged(auth, async (user) => {
+
+    if (!user){
+        showScreen("loginScreen");
+        return;
+    }
+
+    currentUser = user;
+
+
+
+    const userRef = doc(db, "users", user.uid);
+
+    const snap = await getDoc(userRef);
+
+if(snap.exists()){
+
+    await setDoc(doc(db,"users",user.uid),{
+
+        status:"online"
+
+    },{merge:true});
+
+    showScreen("chatScreen");
+
+    loadMessages();
+
+    loadMembers();
+
+}else{
+
+    showScreen("usernameScreen");
+
+}
+
+});
+
+document.getElementById("logoutBtn").onclick = async () => {
+
+    await setDoc(
+
+doc(db,"users",currentUser.uid),
+
+{
+
+status:"offline"
+
+},
+
+{merge:true}
+
+);
+
+    await signOut(auth);
+
+};
+
+document.getElementById("loginBtn").onclick = async ()=>{
+
+    const email =
+        document.getElementById("email").value;
+
+    const password =
+        document.getElementById("password").value;
+
+    try{
+
+        await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+    }catch{
+
+        // Doesn't exist yet
+
+        try{
+
+            await createUserWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
+
+        }catch(err){
+
+            alert(err.message);
+
+        }
+
+    }
+
+};
+
+function loadMessages(){
+
+    const q = query(
+
+        collection(db,"messages"),
+
+        orderBy("time")
+
+    );
+
+    if(unsubscribeMessages){
+
+    unsubscribeMessages();
+
+}
+
+unsubscribeMessages = onSnapshot(q,(snapshot)=>{
+
+        const messages =
+            document.getElementById("messages");
+
+        messages.innerHTML="";
+
+        snapshot.forEach((doc)=>{
+
+            const data = doc.data();
+
+            const messageID = doc.id;
+
+            const div =
+                document.createElement("div");
+
+            const avatar = data.photoURL && data.photoURL !== ""
+    ? data.photoURL
+    : "https://ui-avatars.com/api/?background=5865F2&color=fff&name=" +
+      encodeURIComponent(data.username);
+
+const time = data.time
+    ? data.time.toDate().toLocaleTimeString([],{
+        hour:"numeric",
+        minute:"2-digit"
+    })
+    : "";
+
+div.className="message";
+
+if(data.uid===currentUser.uid){
+
+    div.classList.add("self");
+
+}
+
+div.innerHTML = `
+
+<img
+class="avatar"
+src="${avatar}"
+onerror="this.src='https://ui-avatars.com/api/?background=5865F2&color=fff&name=${encodeURIComponent(data.username)}'"
+>
+
+<div class="messageContent">
+
+<div class="messageHeader">
+
+<span class="username">
+${data.username}
+</span>
+
+<span class="timestamp">
+${time}
+</span>
+
+<div class="messageActions">
+
+${
+data.uid===currentUser.uid
+?
+
+`
+<button class="action edit">✏️</button>
+<button class="action delete">🗑️</button>
+`
+
+:
+
+""
+
+}
+
+</div>
+
+</div>
+
+<div class="messageText">
+
+${escapeHTML(data.text)}
+
+${
+data.edited
+?
+
+"<span class='edited'>(edited)</span>"
+
+:
+
+""
+}
+
+</div>
+
+</div>
+
+`;
+
+const editBtn = div.querySelector(".edit");
+
+if(editBtn){
+
+    editBtn.onclick = async () => {
+
+    const newText = prompt("Edit message", data.text);
+
+    if (newText === null) return;
+
+    try {
+
+        await updateDoc(
+            doc(db, "messages", messageID),
+            {
+                text: newText,
+                edited: true
+            }
+        );
+
+        console.log("Updated!");
+
+    } catch (err) {
+
+        console.error(err);
+        alert(err.message);
+
+    }
+
+};
+
+}
+
+const deleteBtn = div.querySelector(".delete");
+
+if(deleteBtn){
+
+    deleteBtn.onclick = async () => {
+
+    if (!confirm("Delete message?")) return;
+
+    try {
+
+        await deleteDoc(doc(db,"messages",messageID));
+
+        console.log("Deleted!");
+
+    } catch(err){
+
+        console.error(err);
+        alert(err.message);
+
+    }
+
+};
+
+}
+
+            messages.appendChild(div);
+
+        });
+
+        messages.scrollTop =
+            messages.scrollHeight;
+
+    });
+
+}
+
+function loadMembers(){
+
+const members=document.getElementById("members");
+
+if(unsubscribeMembers){
+
+    unsubscribeMembers();
+
+}
+
+unsubscribeMembers = onSnapshot(collection(db,"users"),snapshot=>{
+
+members.innerHTML="";
+
+snapshot.forEach(docSnap=>{
+
+const user=docSnap.data();
+
+const div=document.createElement("div");
+
+div.className="member";
+
+const icon=user.status=="online"
+?"🟢"
+:"⚫";
+
+div.innerHTML=`
+${icon} ${user.username}
+`;
+
+div.onclick=()=>{
+
+document.getElementById("profilePopup").style.display="flex";
+
+document.getElementById("profileName").textContent=user.username;
+
+document.getElementById("profileEmail").textContent=user.email;
+
+document.getElementById("profileAvatar").src=
+
+user.photoURL||
+
+"https://ui-avatars.com/api/?background=5865F2&color=fff&name="+
+
+encodeURIComponent(user.username);
+
+};
+
+members.appendChild(div);
+
+});
+
+});
+
+}
+
+document.getElementById("messageInput")
+.addEventListener("keydown",(e)=>{
+
+    if(e.key=="Enter"){
+
+        document
+            .getElementById("sendBtn")
+            .click();
+
+    }
+
+});
+
+function escapeHTML(text){
+
+    return text
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;");
+}
+
+document.getElementById("closeProfile").onclick=()=>{
+
+document.getElementById("profilePopup").style.display="none";
+
+};
+
+</script>
+
+</body>
+</html>
